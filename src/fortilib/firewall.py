@@ -34,6 +34,7 @@ from fortilib.service import (
 from fortilib.servicegroup import FortigateServiceGroup
 from fortilib.vip import FortigateVIP
 from fortilib.vipgroup import FortigateVIPGroup
+from fortilib.zone import FortigateZone
 
 
 class FortigateFirewall:
@@ -44,6 +45,7 @@ class FortigateFirewall:
     :ivar name: Name of fortigate firewall
     :ivar fortigate: Fortigate API object (:class:`fortilib.fortigateapi.FortigateFirewallApi`) for API Querys
     :ivar interfaces: list of :class:`fortilib.interface.FortigateInterface` (default: [])
+    :ivar zones: list of :class:`fortilib.zone.FortigateZone` (default: [])
     :ivar static_routes: list of :class:`fortilib.routes.FortigateStaticRoute` (default: [])
     :ivar addresses: list of :class:`fortilib.address.FortigateAddress` (default: [])
     :ivar address_groups: list of :class:`fortilib.addressgroup.FortigateAddressGroup` (default: [])
@@ -66,6 +68,7 @@ class FortigateFirewall:
         self.fortigate = fortigateapi
 
         self.interfaces: list[FortigateInterface] = []
+        self.zones: list[FortigateZone] = []
         self.static_routes: list[FortigateStaticRoute] = []
         self.addresses: list[FortigateAddress] = []
         self.address_groups: list[FortigateAddressGroup] = []
@@ -97,6 +100,7 @@ class FortigateFirewall:
         """Query Fortigate API for all firewall objects of the following list.
 
         - Interfaces
+        - Zones
         - Static Routes
         - Addresses
         - Address Groups
@@ -114,6 +118,7 @@ class FortigateFirewall:
         - Addresses and Proxy Addresses
         """
         self.interfaces = self.get_interfaces()
+        self.zones = self.get_zones()
         self.static_routes = self.get_static_routes()
         self.addresses = self.get_addresses()
         self.address_groups = self.get_address_groups()
@@ -154,7 +159,7 @@ class FortigateFirewall:
             elif raw["type"] == "fqdn":
                 address = FortigateFQDN.from_dict(raw)
 
-            address.find_interface(self.interfaces)
+            address.find_interface(self.get_interfaces_and_zones())
             addresses.append(address)
 
         return addresses
@@ -243,6 +248,47 @@ class FortigateFirewall:
             interfaces.append(interface)
 
         return interfaces
+
+    def get_zones(self) -> list[FortigateZone]:
+        """Query Fortigate API for zones
+        :class:`fortilib.zone.FortigateZone` and create list.
+
+        .. warning:: Interfaces have to be loaded before
+            (:func:`get_interfaces`) to resolve the zone members.
+        """
+        zones: list[FortigateZone] = []
+        for raw in self.fortigate.get_firewall_zone():
+            zone = FortigateZone.from_dict(raw)
+            zone.find_interfaces(self.interfaces)
+            zones.append(zone)
+
+        return zones
+
+    def get_interfaces_and_zones(
+        self,
+    ) -> list[FortigateInterface | FortigateZone]:
+        """Create list of all interfaces and zones.
+
+        Zones can be used like interfaces in policies
+        (``srcintf``/``dstintf``) and addresses (``associated-interface``).
+        """
+        return self.interfaces + self.zones
+
+    def create_firewall_zone(self, zone: FortigateZone):
+        """Create zone on fortigate with given :obj:`fortilib.zone.FortigateZone`."""
+        status = self.fortigate.create_firewall_zone(zone.name, zone.render())
+        self.zones.append(zone)
+        return status
+
+    def update_firewall_zone(self, zone: FortigateZone):
+        """Update zone on fortigate with given :obj:`fortilib.zone.FortigateZone`."""
+        return self.fortigate.update_firewall_zone(zone.name, zone.render())
+
+    def delete_firewall_zone(self, zone: FortigateZone):
+        """Delete zone on fortigate with given :obj:`fortilib.zone.FortigateZone`."""
+        status = self.fortigate.delete_firewall_zone(zone.name)
+        self.zones.remove(zone)
+        return status
 
     def get_services(self) -> list[FortigateService]:
         """Query Fortigate API for vips :class:`fortilib.service.FortigateService` and
@@ -335,7 +381,7 @@ class FortigateFirewall:
         for raw in self.fortigate.get_firewall_policies():
             policy = FortigatePolicy.from_dict(raw)
 
-            policy.find_interfaces(self.interfaces)
+            policy.find_interfaces(self.get_interfaces_and_zones())
             policy.find_addresses(
                 [
                     self.addresses,
@@ -694,7 +740,7 @@ class FortigateFirewall:
         for raw in self.fortigate.get_firewall_proxy_policies():
             policy = FortigateProxyPolicy.from_dict(raw)
 
-            policy.find_interfaces(self.interfaces)
+            policy.find_interfaces(self.get_interfaces_and_zones())
             policy.find_addresses(
                 [
                     self.addresses,

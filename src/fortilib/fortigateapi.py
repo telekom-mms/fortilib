@@ -208,6 +208,33 @@ class FortigateFirewallApi:
         """Get interfaces via Fortigate API"""
         return self.fortigate.get_firewall_interface()
 
+    def get_firewall_zone(self):
+        """Get zones via Fortigate API"""
+        return self.fortigate.get_firewall_zone()
+
+    def create_firewall_zone(self, zone_name: str, zone_object: dict):
+        """Create zone via Fortigate API
+
+        :param zone_name: Name of zone on firewall
+        :param zone_object: dict representation of zone
+        """
+        return self.fortigate.create_firewall_zone(zone_name, zone_object)
+
+    def update_firewall_zone(self, zone_name: str, zone_object: dict):
+        """Update zone via Fortigate API
+
+        :param zone_name: Name of zone on firewall
+        :param zone_object: dict representation of zone
+        """
+        return self.fortigate.update_firewall_zone(zone_name, zone_object)
+
+    def delete_firewall_zone(self, zone_name: str):
+        """Delete zone via Fortigate API
+
+        :param zone_name: Name of zone on firewall
+        """
+        return self.fortigate.delete_firewall_zone(zone_name)
+
     def get_firewall_route_static(self):
         """Get static routes via Fortigate API"""
         return self.fortigate.get_firewall_route_static()
@@ -615,6 +642,7 @@ class FortiGateOperation:
 
 class FortiGateApi:
     ENDPOINT_FIREWALL_INTERFACE = "api/v2/cmdb/system/interface/"
+    ENDPOINT_FIREWALL_ZONE = "api/v2/cmdb/system/zone/"
     ENDPOINT_FIREWALL_PHASE1_INTERFACE = (
         "api/v2/cmdb/vpn.ipsec/phase1-interface/"
     )
@@ -928,6 +956,27 @@ class FortiGateApi:
     def get_firewall_interface(self, specific=False, filters=False):
         return self.query_api_get(
             FortiGateApi.ENDPOINT_FIREWALL_INTERFACE, specific, filters
+        )
+
+    # Firewall Zone Methods
+    def get_firewall_zone(self, specific=False, filters=False):
+        return self.query_api_get(
+            FortiGateApi.ENDPOINT_FIREWALL_ZONE, specific, filters
+        )
+
+    def create_firewall_zone(self, zone_name: str, data: dict):
+        return self.query_api_create(
+            FortiGateApi.ENDPOINT_FIREWALL_ZONE, zone_name, data
+        )
+
+    def update_firewall_zone(self, zone_name: str, data: dict):
+        return self.query_api_update(
+            FortiGateApi.ENDPOINT_FIREWALL_ZONE, zone_name, data
+        )
+
+    def delete_firewall_zone(self, zone_name: str):
+        return self.query_api_delete(
+            FortiGateApi.ENDPOINT_FIREWALL_ZONE, zone_name
         )
 
     def get_ipsec_vpn(self, specific=False, filters=False):
