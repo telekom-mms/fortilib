@@ -128,3 +128,11 @@ fortilib.vipgroup module
    :members:
    :undoc-members:
    :show-inheritance:
+
+fortilib.zone module
+--------------------
+
+.. automodule:: fortilib.zone
+   :members:
+   :undoc-members:
+   :show-inheritance:

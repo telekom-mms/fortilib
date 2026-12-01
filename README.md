@@ -14,6 +14,7 @@ This Python module contains the ability to get and configure following object on
 * Service Groups
 * Vips
 * Vip Groups
+* Zones
 
 ## Installation
 Python >= 3.11 is required.
