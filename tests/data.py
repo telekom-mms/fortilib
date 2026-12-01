@@ -2693,3 +2693,25 @@ phase2_interfaces = [
         "dst-port": 0,
     },
 ]
+
+zones = [
+    {
+        "name": "CST",
+        "q_origin_key": "CST",
+        "tagging": [],
+        "description": "customer zone",
+        "intrazone": "deny",
+        "interface": [
+            {"interface-name": "port1", "q_origin_key": "port1"},
+            {"interface-name": "port2", "q_origin_key": "port2"},
+        ],
+    },
+    {
+        "name": "EMPTY",
+        "q_origin_key": "EMPTY",
+        "tagging": [],
+        "description": "",
+        "intrazone": "allow",
+        "interface": [],
+    },
+]

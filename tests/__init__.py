@@ -13,6 +13,7 @@ def get_fw_mocked(mock_fw_api) -> FortigateFirewall:
     mock_fw_api.get_firewall_interface = MagicMock(
         return_value=data.interfaces
     )
+    mock_fw_api.get_firewall_zone = MagicMock(return_value=data.zones)
     mock_fw_api.get_firewall_address_group = MagicMock(
         return_value=data.address_groups
     )
@@ -72,6 +73,10 @@ def get_fw_mocked(mock_fw_api) -> FortigateFirewall:
     mock_fw_api.update_firewall_ippool = MagicMock()
     mock_fw_api.delete_firewall_ippool = MagicMock()
 
+    mock_fw_api.create_firewall_zone = MagicMock()
+    mock_fw_api.update_firewall_zone = MagicMock()
+    mock_fw_api.delete_firewall_zone = MagicMock()
+
     mock_fw_api.create_firewall_route_static = MagicMock()
     mock_fw_api.update_firewall_route_static = MagicMock()
     mock_fw_api.delete_firewall_route_static = MagicMock()
@@ -115,6 +120,7 @@ def get_prx_mocked(mock_prx_api) -> Fortiproxy:
     mock_prx_api.get_firewall_interface = MagicMock(
         return_value=data.interfaces
     )
+    mock_prx_api.get_firewall_zone = MagicMock(return_value=data.zones)
     mock_prx_api.get_firewall_address_group = MagicMock(
         return_value=data.address_groups
     )
