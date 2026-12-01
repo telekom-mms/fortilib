@@ -18,6 +18,7 @@ from fortilib.service import FortigateService
 from fortilib.servicegroup import FortigateServiceGroup
 from fortilib.vip import FortigateVIP
 from fortilib.vipgroup import FortigateVIPGroup
+from fortilib.zone import FortigateZone
 
 
 class FortigateProxyPolicy(FortigateNamedObject):
@@ -28,8 +29,8 @@ class FortigateProxyPolicy(FortigateNamedObject):
         self.action: str = "accept"
         self.status: str = "enable"
 
-        self.srcintf: list[FortigateInterface] = []
-        self.dstintf: list[FortigateInterface] = []
+        self.srcintf: list[FortigateInterface | FortigateZone] = []
+        self.dstintf: list[FortigateInterface | FortigateZone] = []
 
         self.srcaddr: list[FortigateAddress] = []
         self.dstaddr: list[FortigateAddress | FortigateProxyAddress] = []
@@ -60,7 +61,9 @@ class FortigateProxyPolicy(FortigateNamedObject):
         )
         self.comment = object_data.get("comments", self.comment)
 
-    def find_interfaces(self, interfaces: list[FortigateInterface]):
+    def find_interfaces(
+        self, interfaces: list[FortigateInterface | FortigateZone]
+    ):
         self.srcintf = self.find_interface_for(
             self.object_data.get("srcintf"),
             interfaces,
@@ -73,9 +76,9 @@ class FortigateProxyPolicy(FortigateNamedObject):
     @staticmethod
     def find_interface_for(
         interface_arr: list[dict],
-        all_interfaces: list[FortigateInterface],
-    ) -> list[FortigateInterface]:
-        interfaces: list[FortigateInterface] = []
+        all_interfaces: list[FortigateInterface | FortigateZone],
+    ) -> list[FortigateInterface | FortigateZone]:
+        interfaces: list[FortigateInterface | FortigateZone] = []
         for interface_dict in interface_arr:
             interface = get_by("name", interface_dict["name"], all_interfaces)
             if interface is None:
@@ -141,16 +144,22 @@ class FortigateProxyPolicy(FortigateNamedObject):
 
             self.service.append(service)
 
-    def add_source_interface(self, interface: FortigateInterface):
+    def add_source_interface(
+        self, interface: FortigateInterface | FortigateZone
+    ):
         if self.check_addresses_interface(interface, self.srcaddr):
             self.srcintf.append(interface)
 
-    def add_destination_interface(self, interface: FortigateInterface):
+    def add_destination_interface(
+        self, interface: FortigateInterface | FortigateZone
+    ):
         if self.check_addresses_interface(interface, self.dstaddr):
             self.dstintf.append(interface)
 
     def check_addresses_interface(
-        self, interface: FortigateInterface, addresses: list[FortigateAddress]
+        self,
+        interface: FortigateInterface | FortigateZone,
+        addresses: list[FortigateAddress],
     ) -> bool:
         for address in addresses:
             if (
@@ -168,10 +177,14 @@ class FortigateProxyPolicy(FortigateNamedObject):
                     )
         return True
 
-    def remove_source_interface(self, interface: FortigateInterface):
+    def remove_source_interface(
+        self, interface: FortigateInterface | FortigateZone
+    ):
         self.srcintf.remove(interface)
 
-    def remove_destination_interface(self, interface: FortigateInterface):
+    def remove_destination_interface(
+        self, interface: FortigateInterface | FortigateZone
+    ):
         self.dstintf.remove(interface)
 
     def add_source_address(self, address: FortigateAddress):
@@ -207,7 +220,9 @@ class FortigateProxyPolicy(FortigateNamedObject):
             self.dstaddr.append(address)
 
     def check_interface_address(
-        self, address: FortigateAddress, interfaces: list[FortigateInterface]
+        self,
+        address: FortigateAddress,
+        interfaces: list[FortigateInterface | FortigateZone],
     ) -> bool:
         # policy hat mehr als 1 interface, aber addressobject hat ein interface
         # fest gesetzt
