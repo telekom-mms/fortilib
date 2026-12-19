@@ -583,6 +583,15 @@ class FortigateFirewallApi:
         return self.fortigate.delete_firewall_phase2_interface(name)
 
 
+def quote_identifier(identifier) -> str:
+    """Percent-encode an object name (mkey) for use as one URL path segment.
+
+    Names may contain characters such as ``/``, ``?``, ``#`` or spaces,
+    which would otherwise change the request path or be cut off.
+    """
+    return urllib.parse.quote(str(identifier), safe="")
+
+
 class FortiGateQueryType(Enum):
     GET = 1
     PUT = 2
@@ -817,7 +826,7 @@ class FortiGateApi:
         self, uri: str, identifier: str, data: dict
     ) -> dict | int:
         api_url = self.urlbase + uri
-        if self.does_exist(api_url + identifier):
+        if self.does_exist(api_url + quote_identifier(identifier)):
             raise ObjectAlreadyExitsException(
                 f"object {identifier} already exists"
             )
@@ -849,7 +858,7 @@ class FortiGateApi:
         if self.read_only:
             return {}
 
-        result = self.put(f"{api_url}/{identifier}", data)
+        result = self.put(f"{api_url}/{quote_identifier(identifier)}", data)
         self.check_response_code(result)
         return result.json()
 
@@ -861,7 +870,7 @@ class FortiGateApi:
         move_identifier: str = None,
     ) -> dict | int:
         api_url = self.urlbase + uri
-        move_url = f"{api_url}/{identifier}"
+        move_url = f"{api_url}/{quote_identifier(identifier)}"
         params = {
             "action": "move",
             move_direction.value: move_identifier,
@@ -899,7 +908,7 @@ class FortiGateApi:
         if self.read_only:
             return {}
 
-        result = self.delete(f"{api_url}/{identifier}")
+        result = self.delete(f"{api_url}/{quote_identifier(identifier)}")
         self.check_response_code(result)
         return result.json()
 
@@ -1161,14 +1170,14 @@ class FortiGateApi:
     def update_firewall_proxy_address(self, address_name: str, data: dict):
         return self.query_api_update(
             FortiGateApi.ENDPOINT_FIREWALL_PROXY_ADDRESS,
-            urllib.parse.quote_plus(address_name),
+            address_name,
             data,
         )
 
     def delete_firewall_proxy_address(self, address_name: str):
         return self.query_api_delete(
             FortiGateApi.ENDPOINT_FIREWALL_PROXY_ADDRESS,
-            urllib.parse.quote_plus(address_name),
+            address_name,
         )
 
     def create_firewall_proxy_policy(self, policy_id: str, data: dict):
