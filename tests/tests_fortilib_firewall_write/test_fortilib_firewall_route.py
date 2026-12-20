@@ -69,3 +69,15 @@ class TestFortilibFirewall(FortigateTest):
             "24",
         )
         self.assertTrue(route not in self.fw.static_routes)
+
+    def test_firewall_next_free_static_route_seq_number(self):
+        highest = max(route.seq_num for route in self.fw.static_routes)
+
+        self.assertEqual(
+            self.fw.get_next_free_static_route_seq_number(), highest + 1
+        )
+
+    def test_firewall_next_free_static_route_seq_number_no_routes(self):
+        self.fw.static_routes = []
+
+        self.assertEqual(self.fw.get_next_free_static_route_seq_number(), 1)
