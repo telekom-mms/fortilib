@@ -512,11 +512,15 @@ class FortigateFirewall:
     def get_next_free_static_route_seq_number(self) -> int:
         """Get next free sequence number of static routes.
         Is used to reference static routes on the fortigate like an id.
+        Returns 1 if there are no static routes yet.
         """
-        max_route: FortigateStaticRoute = max(
-            self.static_routes, key=lambda route: route.seq_num
+        return (
+            max(
+                (route.seq_num for route in self.static_routes),
+                default=0,
+            )
+            + 1
         )
-        return max_route.seq_num + 1
 
     def create_firewall_policy(self, policy: FortigatePolicy):
         """Create policy on fortigate with given :obj:`fortilib.policy.FortigatePolicy`."""
